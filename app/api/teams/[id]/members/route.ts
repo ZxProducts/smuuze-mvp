@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase-server';
-import { sendInvitationEmail } from '@/lib/email';
-import { generateInviteToken, generateInviteLink, signInviteToken, getBaseUrl } from '@/lib/invite-utils';
+import { generateInviteToken, generateInviteLink, signInviteToken } from '@/lib/invite-utils';
 
 // 組織メンバーの取得
 export async function GET(
@@ -241,26 +240,7 @@ export async function POST(
         );
       }
       
-      // ★ 招待リンクを手動で組み立てる
-      const baseUrl = getBaseUrl();
-      const invitationLink = `${baseUrl}/invite?token=${encodeURIComponent(signedInviteToken)}&teamId=${teamId}`;
-      
-      // SendGridを使って招待メールを送信
-      const emailResult = await sendInvitationEmail(
-        email,
-        team.name,
-        invitationLink
-      );
-      
-      if (!emailResult.success) {
-        console.error('招待メール送信エラー:', emailResult.error);
-        // メール送信に失敗した場合でもオファーは作成する（管理者が再送信できるようにするため）
-      }
-      
-      return NextResponse.json({ 
-        offer,
-        emailSent: emailResult.success 
-      });
+      return NextResponse.json({ offer });
     }
   } catch (error: any) {
     return NextResponse.json(
